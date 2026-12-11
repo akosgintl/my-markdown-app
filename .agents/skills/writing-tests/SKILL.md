@@ -9,15 +9,17 @@ Shape coverage like Kent C. Dodds' testing trophy: static checks at the base, a 
 
 ## When a test is warranted
 
-A test is warranted when it catches a plausible regression that nothing else would. Prove it before keeping the test:
+A test is warranted when it catches a plausible regression that nothing else would. Before writing tests, list every branch and state your diff adds or changes, including UI states that hide or disable a path and error or async paths; each one is a behavior to cover.
+
+Prove a test before keeping it:
 
 1. Revert the source change, keeping the test. Run it and confirm it goes red.
 2. Read the failure. It should fail on the behavior in the test's name, not on a changed signature, a missing helper, or a setup error.
 3. If the change touches several behaviors, revert each one separately and confirm a test goes red for each.
 
-A test that stays green on revert, or goes red for the wrong reason, is coupled to the code's shape instead of its behavior. Rewrite its assertion or delete it.
+A test that stays green on revert, or goes red for the wrong reason, is coupled to the code's shape instead of its behavior. Rewrite its assertion or delete it. Assert behavior, not source: a test that restates an exported constant, literal, or simple getter is surplus even if it goes red on revert — exercise the rendered or observable path instead.
 
-Good candidates: bug fixes, tricky UI behavior (focus handoff, keyboard flows, races between async work and navigation), and edge cases in pure logic (Markdown parsing and serialization, paths, rename rules). Glue code, prop pass-through, and variations of an already-covered behavior get no test of their own.
+Good candidates: bug fixes, tricky UI behavior (focus handoff, keyboard flows, races between async work and navigation), and edge cases in pure logic (Markdown parsing and serialization, paths, rename rules). Glue code, prop pass-through, and variations of an already-covered behavior get no test of their own — but that exemption covers only pass-through of behavior existing tests already reach. New user-visible behavior (a menu entry, a toast, a callback with new arguments, a path conversion) is integration-layer work and needs a test.
 
 ## Pick the layer
 
